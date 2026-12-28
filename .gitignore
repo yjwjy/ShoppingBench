@@ -19,3 +19,9 @@ model
 *outputs
 *.log
 *run_tool.py
+
+# Downloaded ShoppingBench corpus and local cache
+/resources/documents.jsonl
+/resources/documents.jsonl.gz
+/resources/.documents-*.tmp
+/.cache/shoppingbench/
