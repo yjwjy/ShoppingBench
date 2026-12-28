@@ -3,7 +3,7 @@
 # ShoppingBench: A Real-World Intent-Grounded Shopping Benchmark for LLM-based Agents
 
 [![Paper](https://img.shields.io/badge/Paper-arXiv:2412.12345-red)](https://arxiv.org/abs/2508.04266)
-<!-- [![Dataset](https://img.shields.io/badge/Dataset-HuggingFace-yellow)](https://huggingface.co/datasets/your-dataset-link) -->
+[![Dataset](https://img.shields.io/badge/Dataset-HuggingFace-yellow)](https://huggingface.co/datasets/WJYBUPT/ShoppingBench)
 
 ## Overview
 
@@ -20,9 +20,19 @@ ShoppingBench is a novel end-to-end shopping benchmark designed to encompass inc
 
 The ShoppingBench dataset includes:
 
-1. **documents.jsonl.gz**: A compressed file containing product documents (located in `resources/` directory)
-   - To decompress: `gunzip -c resources/documents.jsonl.gz > resources/documents.jsonl`
-   - Size: ~1.4GB compressed, ~4.8GB uncompressed
+1. **Product corpus (`documents.jsonl.gz`)**: Available from the [Hugging Face dataset](https://huggingface.co/datasets/WJYBUPT/ShoppingBench), rather than GitHub LFS.
+   - [Download the original archive](https://huggingface.co/datasets/WJYBUPT/ShoppingBench/resolve/d76f4b3c72b601cfbea46e42c8cfb05a7f51db71/resources/documents.jsonl.gz).
+   - Size: 1,471,795,629 bytes compressed, ~4.8 GB uncompressed. Allow at least 7 GB for data preparation, plus additional space for the search index.
+   - SHA-256: `a0ba9a8618ce72a7b383a6de31acf6e5bf138873da0d13ad8a1a6b0271e8e9d1`.
+   - To download, verify, and extract it automatically (Python 3.10+ and curl required):
+
+     ```bash
+     python3 scripts/download_data.py
+     ```
+
+   The script caches the verified archive in `.cache/shoppingbench/` and writes the uncompressed corpus to `resources/documents.jsonl`. Interrupted downloads can be resumed by running the same command. Existing non-empty `resources/documents.jsonl` files are left untouched.
+
+   **Upgrading an existing clone:** Back up any local `resources/documents.jsonl.gz` before pulling this change, as the old tracked LFS pointer is removed. If you want to reuse a verified compressed copy, place it in `.cache/shoppingbench/documents.jsonl.gz`. Keep only the uncompressed corpus in the search engine's `resources/` input directory.
 
 2. **Test files**: Located in the `data/` directory
    - `synthesize_product_test.jsonl`: Product Intent test cases
@@ -38,10 +48,7 @@ The ShoppingBench dataset includes:
 
 2. install uv
 
-3. decompress documents.jsonl.gz to get documents.jsonl in resources folder:
-   ```bash
-   gunzip -c resources/documents.jsonl.gz > resources/documents.jsonl
-   ```
+3. install curl (used for downloading the corpus). The initialization script below will automatically download, verify and extract the corpus if `resources/documents.jsonl` is missing. You may also run `python3 scripts/download_data.py` manually.
 
 4. prepare related KEY
 ```bash
@@ -52,7 +59,7 @@ export SERPER_KEY="your serper web search key"
 
 ### Python Environment Installation and Search Engine Preparation
 
-Run the initialization script to set up the Python environment and start the product search engine:
+Run the initialization script to set up the Python environment, prepare the corpus, and start the product search engine:
 
 ```bash
 ./init_env.sh

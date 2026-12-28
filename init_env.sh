@@ -38,10 +38,11 @@ fi
 echo "Creating resources directory..."
 mkdir -p resources
 
-# Check if documents.jsonl exists in resources
-if [ ! -f "resources/documents.jsonl" ]; then
-    echo "Warning: documents.jsonl not found in resources directory"
-    echo "Please place the documents.jsonl file in the resources directory"
+# Prepare the corpus from Hugging Face if it is not already available.
+# Do not attempt to build an index with missing or incomplete input.
+if [ ! -s "resources/documents.jsonl" ]; then
+    echo "Preparing ShoppingBench product corpus..."
+    python scripts/download_data.py || exit 1
 else
     echo "Found documents.jsonl in resources directory"
 fi
@@ -50,7 +51,7 @@ fi
 if [ -f "build_index.sh" ]; then
     if [ ! -d "indexes" ] || [ -z "$(ls -A indexes)" ]; then
         echo "Building search index..."
-        ./build_index.sh
+        ./build_index.sh || exit 1
     else
         echo "Search index already exists, skipping build."
     fi
